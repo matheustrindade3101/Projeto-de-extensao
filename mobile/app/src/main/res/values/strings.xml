@@ -37,4 +37,25 @@
     <string name="nav_inventory">Estoque</string>
     <string name="nav_more">Mais</string>
 
+    <string name="titulo_clientes">Clientes</string>
+    <string name="novo_cliente">Novo cliente</string>
+    <string name="cliente_nome">Nome</string>
+    <string name="cliente_telefone">Telefone</string>
+    <string name="cliente_email">E-mail</string>
+    <string name="cliente_nascimento">Nascimento</string>
+    <string name="cliente_situacao">Situação</string>
+    <string name="cliente_acoes">Ações</string>
+    <string name="cliente_ativo">Ativo</string>
+    <string name="cliente_inativo">Inativo</string>
+    <string name="editar_cliente">Editar cliente</string>
+    <string name="desativar_cliente">Desativar</string>
+    <string name="confirmar_desativacao_cliente">Desativar %1$s? O cadastro continuará na lista como inativo.</string>
+    <string name="sem_clientes">Nenhum cliente cadastrado.</string>
+    <string name="dica_tabela_clientes">Deslize a tabela para ver as demais colunas e ações.</string>
+    <string name="erro_lista_clientes">Não foi possível carregar os clientes.</string>
+    <string name="erro_salvar_cliente">Não foi possível salvar a alteração.</string>
+    <string name="cliente_nao_encontrado">Cliente não encontrado.</string>
+    <string name="cliente_cadastrado">Cliente cadastrado com sucesso!</string>
+    <string name="cliente_atualizado">Cliente atualizado com sucesso!</string>
+    <string name="voltar_visao_geral">Voltar à Visão geral</string>
 </resources>

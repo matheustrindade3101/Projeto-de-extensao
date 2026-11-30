@@ -26,6 +26,10 @@
             android:name=".CadastroClienteActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ClientesActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

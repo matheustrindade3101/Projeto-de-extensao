@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="utf-8"?>
 
 <ScrollView
@@ -24,10 +23,11 @@
 
         <!-- Título -->
         <TextView
+            android:id="@+id/tituloCadastroCliente"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Novo cliente"
+            android:text="@string/novo_cliente"
             android:textSize="26sp"
             android:textStyle="bold"
             android:textColor="#222222" />

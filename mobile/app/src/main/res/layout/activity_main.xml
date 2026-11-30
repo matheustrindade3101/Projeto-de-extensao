@@ -69,6 +69,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cardClientes"
                 android:layout_width="0dp"
                 android:layout_height="140dp"
                 android:layout_marginStart="@dimen/spacing_small"
