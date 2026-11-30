@@ -24,4 +24,10 @@ public interface ClienteDao {
 
     @Query("SELECT * FROM clientes WHERE id = :clienteId LIMIT 1")
     Cliente buscarPorId(long clienteId);
+    @Query("UPDATE clientes SET nome = :nome, telefone = :telefone, email = :email, "
+            + "dataNascimento = :nascimento WHERE id = :id")
+    int alterarDados(long id, String nome, String telefone, String email, String nascimento);
+
+    @Query("UPDATE clientes SET ativo = 0 WHERE id = :id AND ativo = 1")
+    int desativar(long id);
 }

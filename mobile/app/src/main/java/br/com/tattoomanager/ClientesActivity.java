@@ -1,6 +1,8 @@
 package br.com.tattoomanager;
 
 import android.content.Intent;
+import android.database.sqlite.SQLiteException;
+import android.widget.Toast;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
@@ -10,10 +12,12 @@ import android.widget.EditText;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -39,6 +43,8 @@ public class ClientesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_clientes);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -74,7 +80,8 @@ public class ClientesActivity extends AppCompatActivity {
             emptyState.setVisibility(
                     visibleCount == 0 ? View.VISIBLE : View.GONE
             );
-        });
+            findViewById(R.id.clientTable).setVisibility(visibleCount == 0 ? View.GONE : View.VISIBLE);
+        }, this::editClient, this::confirmDeactivation);
 
         clientList.setAdapter(clientAdapter);
     }
@@ -155,10 +162,39 @@ public class ClientesActivity extends AppCompatActivity {
         selectedButton.setBackgroundTintList(ColorStateList.valueOf(selectedColor));
     }
 
+    private void editClient(Cliente client) {
+        Intent intent = new Intent(this, CadastroClienteActivity.class);
+        intent.putExtra(CadastroClienteActivity.EXTRA_CLIENTE_ID, client.getId());
+        startActivity(intent);
+    }
+
+    private void confirmDeactivation(Cliente client) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.desativar_cliente)
+                .setMessage(getString(R.string.confirmar_desativacao_cliente, client.getNome()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.desativar_cliente, (dialog, button) ->
+                        AppDatabase.databaseExecutor.execute(() -> {
+                            try {
+                                clientDao.desativar(client.getId());
+                                runOnUiThread(this::loadClients);
+                            } catch (SQLiteException error) {
+                                runOnUiThread(() -> Toast.makeText(this,
+                                        R.string.erro_salvar_cliente, Toast.LENGTH_LONG).show());
+                            }
+                        }))
+                .show();
+    }
+
     private void loadClients() {
         AppDatabase.databaseExecutor.execute(() -> {
-            List<Cliente> clients = clientDao.listarTodos();
-            runOnUiThread(() -> clientAdapter.submitList(clients));
+            try {
+                List<Cliente> clients = clientDao.listarTodos();
+                runOnUiThread(() -> clientAdapter.submitList(clients));
+            } catch (SQLiteException error) {
+                runOnUiThread(() -> Toast.makeText(this,
+                        R.string.erro_lista_clientes, Toast.LENGTH_LONG).show());
+            }
         });
     }
 }

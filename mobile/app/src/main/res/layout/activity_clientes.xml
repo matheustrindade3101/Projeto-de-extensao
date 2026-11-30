@@ -15,18 +15,13 @@
         android:paddingTop="@dimen/spacing_small"
         android:paddingEnd="@dimen/screen_padding">
 
-        <com.google.android.material.button.MaterialButton
+        <ImageButton
             android:id="@+id/buttonBack"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingStart="0dp"
-            android:paddingEnd="@dimen/spacing_medium"
-            android:text="@string/back"
-            android:textAllCaps="false"
-            android:textColor="@color/golden_amber"
-            android:textSize="@dimen/text_size_body" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/voltar_visao_geral"
+            android:src="@drawable/ic_voltar" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -126,15 +121,80 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerClients"
+        <HorizontalScrollView
+            android:id="@+id/clientTable"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/spacing_large"
-            android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/spacing_extra_large" />
+            android:layout_marginHorizontal="@dimen/screen_padding">
+
+            <LinearLayout
+                android:layout_width="854dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/background_tabela_clientes"
+                android:clipToOutline="true"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/deep_teal"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:text="@string/cliente_nome" android:textStyle="bold"
+                        android:layout_width="132dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:text="@string/cliente_telefone" android:textStyle="bold"
+                        android:layout_width="128dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:text="@string/cliente_email" android:textStyle="bold"
+                        android:layout_width="176dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:text="@string/cliente_nascimento" android:textStyle="bold"
+                        android:layout_width="112dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:text="@string/cliente_situacao" android:textStyle="bold"
+                        android:layout_width="86dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:text="@string/cliente_acoes" android:textStyle="bold"
+                        android:layout_width="220dp"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerClients"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <LinearLayout
             android:id="@+id/emptyClientsState"

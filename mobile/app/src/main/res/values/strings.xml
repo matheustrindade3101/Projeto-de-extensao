@@ -39,7 +39,7 @@
 
     <!-- Tela de clientes -->
     <string name="clients_title">Clientes</string>
-    <string name="clients_subtitle">Relacionamentos que viram arte.</string>
+    <string name="clients_subtitle">Deslize a tabela para ver os dados e as ações.</string>
     <string name="clients_search_hint">Buscar cliente</string>
     <string name="new_client">Novo cliente</string>
     <string name="back">Voltar</string>
@@ -69,4 +69,18 @@
     <string name="client_status_inactive">Inativo</string>
     <string name="client_saved_success">Cliente cadastrado com sucesso!</string>
 
+    <string name="cliente_nome">Nome</string>
+    <string name="cliente_telefone">Telefone</string>
+    <string name="cliente_email">E-mail</string>
+    <string name="cliente_nascimento">Nascimento</string>
+    <string name="cliente_situacao">Situação</string>
+    <string name="cliente_acoes">Ações</string>
+    <string name="editar_cliente">Editar cliente</string>
+    <string name="desativar_cliente">Desativar</string>
+    <string name="confirmar_desativacao_cliente">Desativar %1$s? O cadastro continuará na lista como inativo.</string>
+    <string name="erro_lista_clientes">Não foi possível carregar os clientes.</string>
+    <string name="erro_salvar_cliente">Não foi possível salvar a alteração.</string>
+    <string name="cliente_nao_encontrado">Cliente não encontrado.</string>
+    <string name="cliente_atualizado">Cliente atualizado com sucesso!</string>
+    <string name="voltar_visao_geral">Voltar à Visão geral</string>
 </resources>

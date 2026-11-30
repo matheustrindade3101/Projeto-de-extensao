@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import br.com.tattoomanager.data.Cliente;
 
@@ -26,11 +27,17 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
     private final List<Cliente> visibleClients = new ArrayList<>();
     private final OnVisibleListChangedListener listChangedListener;
 
+    private final Consumer<Cliente> editClient;
+    private final Consumer<Cliente> deactivateClient;
+
     private String searchQuery = "";
     private Boolean activeFilter = null;
 
-    public ClienteAdapter(OnVisibleListChangedListener listChangedListener) {
+    public ClienteAdapter(OnVisibleListChangedListener listChangedListener,
+                          Consumer<Cliente> editClient, Consumer<Cliente> deactivateClient) {
         this.listChangedListener = listChangedListener;
+        this.editClient = editClient;
+        this.deactivateClient = deactivateClient;
     }
 
     @NonNull
@@ -49,7 +56,13 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
             @NonNull ClienteViewHolder holder,
             int position
     ) {
-        holder.bind(visibleClients.get(position));
+        Cliente client = visibleClients.get(position);
+        holder.bind(client);
+        holder.itemView.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(),
+                position % 2 == 0 ? R.color.surface_card : R.color.surface_input));
+        holder.edit.setOnClickListener(view -> editClient.accept(client));
+        holder.deactivate.setOnClickListener(view -> deactivateClient.accept(client));
+        holder.deactivate.setVisibility(client.isAtivo() ? View.VISIBLE : View.INVISIBLE);
     }
 
     @Override
@@ -107,6 +120,9 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
         private final TextView phone;
         private final TextView email;
         private final TextView status;
+        private final TextView birth;
+        private final View edit;
+        private final View deactivate;
 
         ClienteViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -114,6 +130,9 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
             phone = itemView.findViewById(R.id.textClientPhone);
             email = itemView.findViewById(R.id.textClientEmail);
             status = itemView.findViewById(R.id.textClientStatus);
+            birth = itemView.findViewById(R.id.textClientBirth);
+            edit = itemView.findViewById(R.id.buttonEditClient);
+            deactivate = itemView.findViewById(R.id.buttonDeactivateClient);
         }
 
         void bind(Cliente client) {
@@ -121,19 +140,9 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
             phone.setText(client.getTelefone());
             email.setText(client.getEmail());
 
-            if (client.isAtivo()) {
-                status.setText(R.string.client_status_active);
-                status.setTextColor(ContextCompat.getColor(
-                        itemView.getContext(),
-                        R.color.success
-                ));
-            } else {
-                status.setText(R.string.client_status_inactive);
-                status.setTextColor(ContextCompat.getColor(
-                        itemView.getContext(),
-                        R.color.error
-                ));
-            }
+            birth.setText(client.getDataNascimento());
+            status.setText(client.isAtivo() ? R.string.client_status_active
+                    : R.string.client_status_inactive);
         }
     }
 }

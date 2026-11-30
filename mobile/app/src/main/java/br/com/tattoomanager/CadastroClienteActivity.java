@@ -2,6 +2,8 @@
 package br.com.tattoomanager;
 
 import android.os.Bundle;
+import android.database.sqlite.SQLiteException;
+import android.widget.TextView;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -16,8 +18,15 @@ import java.util.Locale;
 
 import br.com.tattoomanager.data.AppDatabase;
 import br.com.tattoomanager.data.Cliente;
+import br.com.tattoomanager.data.ClienteDao;
 
 public class CadastroClienteActivity extends AppCompatActivity {
+
+    static final String EXTRA_CLIENTE_ID = "cliente_id";
+    private long clienteId;
+    private Button botaoSalvar;
+    private boolean clienteCarregado;
+    private ClienteDao clienteDao;
 
     // Campos do formulário
     private EditText campoNome;
@@ -40,7 +49,16 @@ public class CadastroClienteActivity extends AppCompatActivity {
 
         // Conectar os botões
         Button botaoVoltar = findViewById(R.id.botaoVoltar);
-        Button botaoSalvar = findViewById(R.id.botaoSalvar);
+        botaoSalvar = findViewById(R.id.botaoSalvar);
+        clienteDao = AppDatabase.getInstance(this).clienteDao();
+        clienteId = getIntent().getLongExtra(EXTRA_CLIENTE_ID, 0);
+        if (clienteId != 0) {
+            ((TextView) findViewById(R.id.tituloCadastroCliente)).setText(R.string.editar_cliente);
+            clienteCarregado = savedInstanceState != null && savedInstanceState.getBoolean("clienteCarregado");
+            if (!clienteCarregado) {
+                carregarCliente();
+            }
+        }
 
         // Botão Voltar
         botaoVoltar.setOnClickListener(v -> {
@@ -50,6 +68,40 @@ public class CadastroClienteActivity extends AppCompatActivity {
         // Botão Salvar
         botaoSalvar.setOnClickListener(v -> {
             salvarCliente();
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean("clienteCarregado", clienteCarregado);
+    }
+
+    private void carregarCliente() {
+        botaoSalvar.setEnabled(false);
+        AppDatabase.databaseExecutor.execute(() -> {
+            try {
+                Cliente cliente = clienteDao.buscarPorId(clienteId);
+                runOnUiThread(() -> {
+                    if (cliente == null) {
+                        Toast.makeText(this, R.string.cliente_nao_encontrado,
+                                Toast.LENGTH_LONG).show();
+                        finish();
+                        return;
+                    }
+                    campoNome.setText(cliente.getNome());
+                    campoTelefone.setText(cliente.getTelefone());
+                    campoEmail.setText(cliente.getEmail());
+                    campoNascimento.setText(cliente.getDataNascimento());
+                    clienteCarregado = true;
+                    botaoSalvar.setEnabled(true);
+                });
+            } catch (SQLiteException erro) {
+                runOnUiThread(() -> {
+                    Toast.makeText(this, R.string.erro_lista_clientes, Toast.LENGTH_LONG).show();
+                    finish();
+                });
+            }
         });
     }
 
@@ -102,30 +154,37 @@ public class CadastroClienteActivity extends AppCompatActivity {
             valido = false;
         }
 
-        if (valido) {
-            Cliente cliente = new Cliente(
-                    nome,
-                    telefone,
-                    email,
-                    nascimento,
-                    true
-            );
-
-            AppDatabase.databaseExecutor.execute(() -> {
-                AppDatabase.getInstance(this)
-                        .clienteDao()
-                        .inserir(cliente);
-
-                runOnUiThread(() -> {
-                    Toast.makeText(
-                            this,
-                            R.string.client_saved_success,
-                            Toast.LENGTH_SHORT
-                    ).show();
-                    finish();
-                });
-            });
+        if (!valido) {
+            return;
         }
+
+        botaoSalvar.setEnabled(false);
+        AppDatabase.databaseExecutor.execute(() -> {
+            int mensagem;
+            boolean salvo;
+            try {
+                if (clienteId == 0) {
+                    salvo = clienteDao.inserir(new Cliente(nome, telefone, email, nascimento, true)) > 0;
+                    mensagem = salvo ? R.string.client_saved_success : R.string.erro_salvar_cliente;
+                } else {
+                    salvo = clienteDao.alterarDados(clienteId, nome, telefone, email, nascimento) == 1;
+                    mensagem = salvo ? R.string.cliente_atualizado : R.string.cliente_nao_encontrado;
+                }
+            } catch (SQLiteException erro) {
+                salvo = false;
+                mensagem = R.string.erro_salvar_cliente;
+            }
+            boolean finalizar = salvo;
+            int feedback = mensagem;
+            runOnUiThread(() -> {
+                Toast.makeText(this, feedback, Toast.LENGTH_SHORT).show();
+                if (finalizar) {
+                    finish();
+                } else {
+                    botaoSalvar.setEnabled(true);
+                }
+            });
+        });
     }
 
     // Verificar se a data de nascimento é válida
