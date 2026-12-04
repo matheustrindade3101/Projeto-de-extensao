@@ -30,4 +30,7 @@ public interface ClienteDao {
 
     @Query("UPDATE clientes SET ativo = 0 WHERE id = :id AND ativo = 1")
     int desativar(long id);
+
+    @Query("DELETE FROM clientes WHERE id = :id AND ativo = 0")
+    int excluirInativo(long id);
 }

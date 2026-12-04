@@ -28,16 +28,16 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
     private final OnVisibleListChangedListener listChangedListener;
 
     private final Consumer<Cliente> editClient;
-    private final Consumer<Cliente> deactivateClient;
+    private final Consumer<Cliente> changeClientStatus;
 
     private String searchQuery = "";
     private Boolean activeFilter = null;
 
     public ClienteAdapter(OnVisibleListChangedListener listChangedListener,
-                          Consumer<Cliente> editClient, Consumer<Cliente> deactivateClient) {
+                          Consumer<Cliente> editClient, Consumer<Cliente> changeClientStatus) {
         this.listChangedListener = listChangedListener;
         this.editClient = editClient;
-        this.deactivateClient = deactivateClient;
+        this.changeClientStatus = changeClientStatus;
     }
 
     @NonNull
@@ -61,8 +61,8 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
         holder.itemView.setBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(),
                 position % 2 == 0 ? R.color.surface_card : R.color.surface_input));
         holder.edit.setOnClickListener(view -> editClient.accept(client));
-        holder.deactivate.setOnClickListener(view -> deactivateClient.accept(client));
-        holder.deactivate.setVisibility(client.isAtivo() ? View.VISIBLE : View.INVISIBLE);
+        holder.statusAction.setOnClickListener(view -> changeClientStatus.accept(client));
+        holder.statusAction.setText(client.isAtivo() ? R.string.desativar_cliente : R.string.excluir_cliente);
     }
 
     @Override
@@ -122,7 +122,7 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
         private final TextView status;
         private final TextView birth;
         private final View edit;
-        private final View deactivate;
+        private final TextView statusAction;
 
         ClienteViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -132,7 +132,7 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
             status = itemView.findViewById(R.id.textClientStatus);
             birth = itemView.findViewById(R.id.textClientBirth);
             edit = itemView.findViewById(R.id.buttonEditClient);
-            deactivate = itemView.findViewById(R.id.buttonDeactivateClient);
+            statusAction = itemView.findViewById(R.id.buttonClientStatusAction);
         }
 
         void bind(Cliente client) {
