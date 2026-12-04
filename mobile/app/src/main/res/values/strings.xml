@@ -28,7 +28,6 @@
     <string name="appointment_status">2h • Confirmado</string>
 
     <!-- Ações -->
-    <string name="view_full_schedule">Ver agenda completa</string>
 
     <!-- Navegação -->
     <string name="nav_home">Início</string>
@@ -83,4 +82,7 @@
     <string name="cliente_nao_encontrado">Cliente não encontrado.</string>
     <string name="cliente_atualizado">Cliente atualizado com sucesso!</string>
     <string name="voltar_visao_geral">Voltar à Visão geral</string>
+    <string name="dashboard_preview_note">Agenda, estoque e faturamento exibem dados de exemplo nesta prévia.</string>
+    <string name="excluir_cliente">Excluir</string>
+    <string name="confirmar_exclusao_cliente">Excluir %1$s permanentemente? Esta ação não pode ser desfeita.</string>
 </resources>

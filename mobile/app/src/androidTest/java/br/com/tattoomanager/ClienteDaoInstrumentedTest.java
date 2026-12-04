@@ -61,4 +61,16 @@ public class ClienteDaoInstrumentedTest {
         assertEquals(1, clients.size());
         assertEquals("Cliente Teste", clients.get(0).getNome());
     }
+
+    @Test
+    public void onlyInactiveClientCanBeDeleted() {
+        long id = clientDao.inserir(new Cliente(
+                "Cliente Teste", "11999999999", "teste@example.test", "01/01/2000", true));
+
+        assertEquals(0, clientDao.excluirInativo(id));
+        assertEquals(1, clientDao.contarTodos());
+        assertEquals(1, clientDao.desativar(id));
+        assertEquals(1, clientDao.excluirInativo(id));
+        assertEquals(0, clientDao.contarTodos());
+    }
 }

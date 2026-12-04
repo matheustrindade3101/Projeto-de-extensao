@@ -81,7 +81,7 @@ public class ClientesActivity extends AppCompatActivity {
                     visibleCount == 0 ? View.VISIBLE : View.GONE
             );
             findViewById(R.id.clientTable).setVisibility(visibleCount == 0 ? View.GONE : View.VISIBLE);
-        }, this::editClient, this::confirmDeactivation);
+        }, this::editClient, this::confirmStatusAction);
 
         clientList.setAdapter(clientAdapter);
     }
@@ -168,15 +168,22 @@ public class ClientesActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    private void confirmDeactivation(Cliente client) {
+    private void confirmStatusAction(Cliente client) {
+        boolean excluir = !client.isAtivo();
+        int acao = excluir ? R.string.excluir_cliente : R.string.desativar_cliente;
+        int aviso = excluir ? R.string.confirmar_exclusao_cliente : R.string.confirmar_desativacao_cliente;
         new AlertDialog.Builder(this)
-                .setTitle(R.string.desativar_cliente)
-                .setMessage(getString(R.string.confirmar_desativacao_cliente, client.getNome()))
+                .setTitle(acao)
+                .setMessage(getString(aviso, client.getNome()))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.desativar_cliente, (dialog, button) ->
+                .setPositiveButton(acao, (dialog, button) ->
                         AppDatabase.databaseExecutor.execute(() -> {
                             try {
-                                clientDao.desativar(client.getId());
+                                if (excluir) {
+                                    clientDao.excluirInativo(client.getId());
+                                } else {
+                                    clientDao.desativar(client.getId());
+                                }
                                 runOnUiThread(this::loadClients);
                             } catch (SQLiteException error) {
                                 runOnUiThread(() -> Toast.makeText(this,
